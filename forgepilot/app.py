@@ -25,4 +25,6 @@ def create_app():
             return {"ready": False}
         return {"ready": True}
 
+    from .auth import protect
+    protect(app)
     return app

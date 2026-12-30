@@ -88,3 +88,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - FP-03 · publica esquemas e cenarios de compatibilidade · python scripts/check.py · base ad1041a921
 
 - FP-04 · persiste planos tentativas e eventos · python scripts/check.py · base 946a79970e
+
+- FP-05 · restringe painel clientes e projetos · python scripts/check.py · base e688828811
