@@ -24,7 +24,7 @@ def read(path: Path) -> Data:
 
 
 def atomic(path: Path, data: Data) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf8") as f:
         json.dump(data, f, indent=2)
         f.flush()

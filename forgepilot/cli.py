@@ -7,6 +7,8 @@ def main():
     p = argparse.ArgumentParser(prog="forgepilot")
     p.add_argument("command", choices=COMMANDS)
     args, rest = p.parse_known_args()
+    if args.command == "demo" and not rest:
+        rest=["quickstart","--approve-demo"]
     if args.command == "serve":
         import uvicorn
         from .app import create_app
@@ -21,6 +23,7 @@ def main():
 
 
 COMMANDS = {"serve": "app"}
+COMMANDS["demo"] = "demo"
 COMMANDS["run"] = "recovery"
 COMMANDS["memory"] = "memory"
 COMMANDS["context"] = "context"

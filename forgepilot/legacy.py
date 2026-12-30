@@ -8,14 +8,25 @@ def read(text):
     rows = []
     lines = text.splitlines()
     title,meta = None,None
+    project=None
     for i,kind,body in blocks(text):
         if kind=='heading':
             title,meta=body,None
         if kind=='yaml' and title:
             meta=json.loads(body,object_pairs_hook=unique)
+            if meta.get('project') in ('LifeCore','BidPilot'):
+                project=meta['project']
+                meta=None
         if kind!='text' or not title:
             continue
         if meta:
+            if type(meta.get('stage')) is int:
+                number=meta['stage']
+                if project is None or number!=len(rows)+1:
+                    raise ValueError('unmapped numeric metadata')
+                prefix={'LifeCore':'LC','BidPilot':'BP'}[project]
+                meta=dict(meta,stage=f'{prefix}-{number:02}',source_stage=number,target=project,
+                          depends_on=[rows[-1]['stage']] if rows else [])
             rows.append({**meta,'line':i,'prompt':body,'review':True})
             title=None
             continue

@@ -19,3 +19,13 @@ class Plans(unittest.TestCase):
         data=''.join(f'#### {n:03} · t\n~~~text\nx\nCommit único\ndocs: t\nAgentForge-Step: {n:03}\n~~~\n' for n in range(1,101))
         self.assertEqual(len(agentforge(data)),100)
         self.assertRaises(ValueError,agentforge,data.replace('079','078'))
+
+    def test_numeric_metadata(self):
+        from forgepilot.legacy import read
+        for project,count in [('LifeCore',26),('BidPilot',22)]:
+            data='## Settings\n~~~yaml\n{"project":"'+project+'"}\n~~~\n'
+            for i in range(1,count+1):
+                data+=f'### {i}\n~~~yaml\n{{"stage":{i}}}\n~~~\n~~~text\nExample\n~~~\n'
+            rows=read(data)
+            self.assertEqual(rows[-1]['source_stage'],count)
+            self.assertEqual(rows[-1]['target'],project)

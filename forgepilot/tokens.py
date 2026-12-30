@@ -1,5 +1,5 @@
 """Partial counters are never extrapolated to subscription costs."""
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 from pathlib import Path
 
 
