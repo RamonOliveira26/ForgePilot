@@ -29,5 +29,12 @@ class Executor(unittest.TestCase):
         self.assertRaises(TimeoutError,run,cmd+['import time;time.sleep(1)'],'.',timeout=0.05)
         with self.assertRaises((TimeoutError,ValueError)):
             run(cmd+['print("x"*1000)'],'.',limit=10)
-PYsed -i '/^    names=git(root/ c\    if (root/".git").exists():\n        names=git(root,"ls-files","--cached","--others","--exclude-standard","-z").split(chr(0))\n    else:\n        names=[str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()]' forgepilot/context.py
-python scripts/check.py
+
+    def test_log(self):
+        from forgepilot.diagnostic import summarize
+        result=summarize([b'ERROR: token=super',b'private\n'+b'ERROR\n'*9999+b'TypeError'],1)
+        self.assertIn('10000',result['diagnostic'])
+        self.assertIn('TypeError',result['diagnostic'])
+        self.assertNotIn('private',str(result))
+        self.assertFalse(result['ok'])
+        self.assertFalse(summarize([b'a'*30000],0)['ok'])
