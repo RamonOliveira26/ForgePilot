@@ -84,3 +84,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - FP-02 · inicializa cli api e testes locais · python scripts/check.py · base 8b447f4834
 
 - TO-02 · mede pacotes e distingue uso informado de estimativas · python scripts/check.py · base 5b1ffe5137
+
+- FP-03 · publica esquemas e cenarios de compatibilidade · python scripts/check.py · base ad1041a921

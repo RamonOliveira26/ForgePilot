@@ -1,0 +1,18 @@
+{
+  "decision": {
+    "accept": true,
+    "channel": "android",
+    "request_id": "demo",
+    "version": 1
+  },
+  "receipt": {
+    "request_id": "demo",
+    "state": "applied",
+    "version": 1
+  },
+  "request": {
+    "action": "pause",
+    "request_id": "demo",
+    "version": 1
+  }
+}

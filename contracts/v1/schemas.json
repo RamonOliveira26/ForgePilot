@@ -1,0 +1,193 @@
+{
+  "challenge": {
+    "additionalProperties": false,
+    "properties": {
+      "request_id": {
+        "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+        "type": "string"
+      },
+      "ttl": {
+        "maximum": 120,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "version": {
+        "const": 1
+      }
+    },
+    "required": [
+      "version",
+      "request_id",
+      "ttl"
+    ],
+    "type": "object"
+  },
+  "decision": {
+    "additionalProperties": false,
+    "properties": {
+      "accept": {
+        "type": "boolean"
+      },
+      "channel": {
+        "const": "android"
+      },
+      "request_id": {
+        "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+        "type": "string"
+      },
+      "version": {
+        "const": 1
+      }
+    },
+    "required": [
+      "version",
+      "request_id",
+      "channel",
+      "accept"
+    ],
+    "type": "object"
+  },
+  "error": {
+    "additionalProperties": false,
+    "properties": {
+      "code": {
+        "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+        "type": "string"
+      },
+      "version": {
+        "const": 1
+      }
+    },
+    "required": [
+      "version",
+      "code"
+    ],
+    "type": "object"
+  },
+  "event": {
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+        "type": "string"
+      },
+      "run": {
+        "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+        "type": "string"
+      },
+      "sequence": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "version": {
+        "const": 1
+      }
+    },
+    "required": [
+      "version",
+      "run",
+      "sequence",
+      "event_id"
+    ],
+    "type": "object"
+  },
+  "manifest": {
+    "additionalProperties": false,
+    "properties": {
+      "plan": {
+        "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+        "type": "string"
+      },
+      "project": {
+        "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+        "type": "string"
+      },
+      "version": {
+        "const": 1
+      }
+    },
+    "required": [
+      "version",
+      "project",
+      "plan"
+    ],
+    "type": "object"
+  },
+  "receipt": {
+    "additionalProperties": false,
+    "properties": {
+      "request_id": {
+        "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+        "type": "string"
+      },
+      "state": {
+        "enum": [
+          "applied",
+          "failed",
+          "rejected"
+        ]
+      },
+      "version": {
+        "const": 1
+      }
+    },
+    "required": [
+      "version",
+      "request_id",
+      "state"
+    ],
+    "type": "object"
+  },
+  "request": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "pause",
+          "resume"
+        ]
+      },
+      "request_id": {
+        "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+        "type": "string"
+      },
+      "version": {
+        "const": 1
+      }
+    },
+    "required": [
+      "version",
+      "request_id",
+      "action"
+    ],
+    "type": "object"
+  },
+  "snapshot": {
+    "additionalProperties": false,
+    "properties": {
+      "expires": {
+        "format": "date-time",
+        "pattern": "Z$",
+        "type": "string"
+      },
+      "project": {
+        "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+        "type": "string"
+      },
+      "state": {
+        "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+        "type": "string"
+      },
+      "version": {
+        "const": 1
+      }
+    },
+    "required": [
+      "version",
+      "project",
+      "state",
+      "expires"
+    ],
+    "type": "object"
+  }
+}
