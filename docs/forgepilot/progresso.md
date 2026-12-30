@@ -90,3 +90,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - FP-04 · persiste planos tentativas e eventos · python scripts/check.py · base 946a79970e
 
 - FP-05 · restringe painel clientes e projetos · python scripts/check.py · base e688828811
+
+- FP-06 · cataloga raizes git e detecta ferramentas · python scripts/check.py · base 3bd809ae4e

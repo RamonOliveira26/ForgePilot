@@ -21,6 +21,7 @@ def main():
 
 
 COMMANDS = {"serve": "app"}
+COMMANDS["project"] = "projects"
 COMMANDS["tokens"] = "tokens"
 
 if __name__ == "__main__":
