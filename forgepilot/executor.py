@@ -51,3 +51,16 @@ class Fixture:
         path=Path(root)/'value.txt'
         path.write_text(body,encoding='utf8')
         return dict(stage=step,status='ready',files=[path.name],summary='fixture')
+
+
+def execute_isolated(root,stage,private,changed,*,authorized=False):
+    """Only for pre-isolated workers without host credentials or writable Git metadata."""
+    from .runner import run
+    if not authorized or not available() or (Path(root)/'.git').exists():
+        raise PermissionError('isolated export and explicit authorization required')
+    argv,data=prepare_call(root,stage,private)
+    status,_,_=run(argv,root,data,timeout=600,idle=120)
+    dest=Path(private)/'result.json'
+    if status or dest.is_symlink() or dest.stat().st_size>16384:
+        raise ValueError('unconfirmed result')
+    return verify(json.loads(dest.read_bytes()),stage['stage'],changed())
