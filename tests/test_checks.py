@@ -28,3 +28,15 @@ class Checks(unittest.TestCase):
         self.assertFalse(cache.evaluate(base,lambda:{'passed':False})[0]['passed'])
         next(iter(cache.rows.values()))[2]['passed']=False
         self.assertEqual(cache.evaluate(base,success,kind='auxiliary')[1],'miss')
+
+    def test_review(self):
+        from forgepilot.review import inventory,repair
+        from tests.test_projects import seed
+        with tempfile.TemporaryDirectory() as d:
+            p=seed(Path(d)/'repo')
+            (p/'test.py').touch()
+            self.assertRaises(PermissionError,inventory,p,['test.py'])
+            calls=[]
+            self.assertTrue(repair(lambda n,e:calls.append(n),lambda:dict(passed=len(calls)==2))['passed'])
+            self.assertEqual(calls,[0,1])
+            self.assertRaises(ValueError,repair,lambda n,e:None,lambda:dict(passed=False))
