@@ -96,3 +96,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - FP-07 · importa manifesto e prompts com posicoes · python scripts/check.py · base 9ba468b146
 
 - FP-08 · converte guias legados com revisao explicita · python scripts/check.py · base 19f5b10185
+
+- TO-03 · interpreta postpilot e agentforge sem executar conteudo · python scripts/check.py · base b388779a07

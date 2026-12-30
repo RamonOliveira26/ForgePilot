@@ -82,4 +82,7 @@ def inspect(path, reader=native):
 def cli(args):
     if args[1]!='inspect':
         raise ValueError('plan inspect FILE')
+    if len(args)>3:
+        from .legacy import read, agentforge, postpilot
+        return inspect(args[2], {"legacy":read,"af":agentforge,"pp":postpilot}[args[3]])
     return inspect(args[2])

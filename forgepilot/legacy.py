@@ -39,3 +39,40 @@ def read(text):
                          conflicts=['manual review of target, dependencies and side effects']))
         title=None
     return rows
+
+
+def agentforge(text):
+    rows = []
+    key = None
+    for i,kind,value in blocks(text):
+        if kind=='heading':
+            key=re.match(r'^#### (\d{3}) · ',value)
+        elif kind=='text' and key:
+            number=key[1]
+            trailer='AgentForge-Step: '+number
+            task,split,end=value.rpartition('Commit único\n')
+            if not split or end.splitlines()[-1]!=trailer or int(number)!=len(rows)+1:
+                raise ValueError('inconsistent AgentForge history at '+number)
+            rows.append(dict(line=i,stage=number,commit_trailer=trailer,
+                             commit_message=end.splitlines()[0],target='AgentForge',
+                             depends_on=[rows[-1]['stage']] if rows else [],
+                             prompt=task,commit_required=True,reasoning_effort='high',review=True))
+            key=None
+    if len(rows)!=100:
+        raise ValueError('incomplete AgentForge edition')
+    return rows
+
+
+def postpilot(text):
+    from .plans import native
+    rows=native(text)
+    if len(rows)!=80:
+        raise ValueError('incomplete PostPilot edition')
+    for i,row in enumerate(rows,1):
+        key=f'PP-{i:02}'
+        target='LifeCore' if 51<=i<=54 else 'PostPilot'
+        if (row['stage']!=key or row['target']!=target or row['reasoning_effort']!='high'
+                or row['commit_trailer']!='PostPilot-Step: '+key):
+            raise ValueError('inconsistent PostPilot metadata '+key)
+        row['review']=True
+    return rows
