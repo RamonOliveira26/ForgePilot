@@ -129,3 +129,5 @@ Correção de FP-13 em TO-07 · o fechamento de um bloco de shell ficou no teste
 - FP-16 · garante um commit por etapa aprovada · python scripts/check.py · base c359e5e153
 
 - FP-17 · reconcilia git banco e tentativas interrompidas · python scripts/check.py · base 2a59bbcfd1
+
+- TO-10 · compara contexto custo qualidade e retrabalho · python scripts/check.py · base fb78620597
