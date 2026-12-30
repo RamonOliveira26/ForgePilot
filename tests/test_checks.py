@@ -40,3 +40,16 @@ class Checks(unittest.TestCase):
             self.assertTrue(repair(lambda n,e:calls.append(n),lambda:dict(passed=len(calls)==2))['passed'])
             self.assertEqual(calls,[0,1])
             self.assertRaises(ValueError,repair,lambda n,e:None,lambda:dict(passed=False))
+
+    def test_budget(self):
+        from forgepilot.policy import reserve,finish
+        with tempfile.TemporaryDirectory() as d:
+            h=Path(d)
+            self.assertRaises(PermissionError,reserve,h,'op',effort='low')
+            self.assertRaises(PermissionError,reserve,h,'op',hard_limit=10)
+            self.assertEqual(reserve(h,'op'),1)
+            self.assertRaises(PermissionError,reserve,h,'op')
+            finish(h,'op',1,'failed')
+            self.assertEqual(reserve(h,'op','failed'),2)
+            finish(h,'op',2,'failed')
+            self.assertRaises(PermissionError,reserve,h,'op','failed')

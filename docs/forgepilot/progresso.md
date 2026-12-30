@@ -123,3 +123,5 @@ Correção de FP-13 em TO-07 · o fechamento de um bloco de shell ficou no teste
 - TO-08 · reutiliza resultados deterministas por entrada verificada · python scripts/check.py · base 038a4f4f71
 
 - FP-15 · valida escopo e limita ciclos de correcao · python scripts/check.py · base 8d474f84da
+
+- TO-09 · limita repeticao sem alterar o esforco do plano · python scripts/check.py · base a8e1c56216
