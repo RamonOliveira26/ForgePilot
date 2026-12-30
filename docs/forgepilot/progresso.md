@@ -82,3 +82,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - TO-01 · adapta diario e inventaria componentes de origem · python -m unittest discover · base 2cc7b50242
 
 - FP-02 · inicializa cli api e testes locais · python scripts/check.py · base 8b447f4834
+
+- TO-02 · mede pacotes e distingue uso informado de estimativas · python scripts/check.py · base 5b1ffe5137

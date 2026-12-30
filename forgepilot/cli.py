@@ -16,6 +16,7 @@ def main():
 
 
 COMMANDS = {"serve": "app"}
+COMMANDS["tokens"] = "tokens"
 
 if __name__ == "__main__":
     main()
