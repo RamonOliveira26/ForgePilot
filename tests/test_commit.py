@@ -33,3 +33,17 @@ class Commit(unittest.TestCase):
     def test_changed(self):
         (self.root/'value.txt').write_text('new')
         self.assertRaises(ValueError,self.save)
+
+    def test_recovery(self):
+        from forgepilot.recovery import reconcile
+        from unittest.mock import patch
+        from forgepilot.ledger import record
+        def crash(home,key,data):
+            if home.name=='receipts':
+                raise OSError('lost reply')
+            record(home,key,data)
+        with patch('forgepilot.commit.record',crash):
+            self.assertRaises(OSError,self.save)
+        for apply,state in [(False,'recoverable'),(True,'recovered'),(True,'complete')]:
+            self.assertEqual(reconcile(self.root,self.home,'D-01',apply)['state'],state)
+        self.assertEqual(git(self.root,'rev-list','--count','HEAD'),'2')
