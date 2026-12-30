@@ -98,3 +98,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - FP-08 · converte guias legados com revisao explicita · python scripts/check.py · base 19f5b10185
 
 - TO-03 · interpreta postpilot e agentforge sem executar conteudo · python scripts/check.py · base b388779a07
+
+- FP-09 · valida grafo alvos e permissoes do plano · python scripts/check.py · base 2790dbffc3
