@@ -106,3 +106,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - FP-11 · isola execucoes e preserva a base original · python scripts/check.py · base 6bc59b5dd4
 
 - TO-04 · seleciona arquivos por simbolo escopo e dependencias · python scripts/check.py · base e8f6d60555
+
+- TO-05 · empacota uma etapa com restricoes obrigatorias · python scripts/check.py · base 40944373a4

@@ -47,3 +47,59 @@ def cli(args):
     if args[1]=='explain':
         return select(args[2],args[3])
     return preview(*args[2:])
+
+
+def pack(task, required, optional, limit=18000, compact=True):
+    """Deduplicate only exact fragments. Never truncate mandatory content."""
+    import json
+    def encode(parts):
+        return json.dumps(parts,ensure_ascii=False,separators=(',',':'))
+    parts={'mandatory':[task,*required],'reference_data':[]}
+    seen=set(parts['mandatory'])
+    if len(encode(parts).encode())>limit:
+        raise ValueError('split required work')
+    excluded=[]
+    for text in optional:
+        if compact and text in seen:
+            excluded.append('duplicate')
+            continue
+        parts['reference_data'].append(text)
+        if len(encode(parts).encode())>limit:
+            parts['reference_data'].pop()
+            excluded.append('budget')
+        else:
+            seen.add(text)
+    payload=encode(parts)
+    if re.search(r'(?i)BEGIN .*PRIVATE KEY|(?:password|secret|api_key)\s*[:=]\s*\S+',payload):
+        raise ValueError('sensitive context')
+    return dict(payload=payload,bytes=len(payload.encode()),excluded=excluded,digest=digest(payload))
+
+
+def compile_stage(root,task,compact=True):
+    root=Path(root).resolve()
+    index=select(root,task)
+    rules,refs=[],[]
+    for name,item in index.items():
+        if not item['score'] and not item['required']:
+            continue
+        if not safe(root,name):
+            raise ValueError('selection changed')
+        body=(root/name).read_text('utf8')
+        if item['required']:
+            rules.append(body)
+        else:
+            refs.append(body)
+    return pack(task,rules,refs,compact=compact)
+
+
+def preview(root,guide,flag,key):
+    from .plans import inspect
+    if flag!='--stage':
+        raise ValueError('expected --stage')
+    task=next(r['prompt'] for r in inspect(guide)['steps'] if r['stage']==key)
+    sizes={}
+    for mode in (False,True):
+        result=compile_stage(root,task,mode)
+        result.pop('payload')
+        sizes['compact' if mode else 'reference']=result
+    return sizes

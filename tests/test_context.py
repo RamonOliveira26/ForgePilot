@@ -17,3 +17,11 @@ class Context(unittest.TestCase):
             self.assertGreater(a['a.py']['score'],0)
             (root/'a.py').write_text('def changed(): pass')
             self.assertEqual(select(root,'example',a)['a.py']['score'],0)
+
+    def test_pack(self):
+        from forgepilot.context import pack
+        a=('fix', ['test first'], ['foo','foo','foo'])
+        self.assertLess(pack(*a)['bytes'],pack(*a,compact=False)['bytes'])
+        self.assertIn('test first',pack(*a)['payload'])
+        self.assertRaises(ValueError,pack,*a,limit=2)
+        self.assertRaises(ValueError,pack,'secret=hidden',[],[])
