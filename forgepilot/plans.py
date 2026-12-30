@@ -80,9 +80,29 @@ def inspect(path, reader=native):
 
 
 def cli(args):
-    if args[1]!='inspect':
-        raise ValueError('plan inspect FILE')
-    if len(args)>3:
-        from .legacy import read, agentforge, postpilot
-        return inspect(args[2], {"legacy":read,"af":agentforge,"pp":postpilot}[args[3]])
-    return inspect(args[2])
+    from .legacy import read, agentforge, postpilot
+    from .planner import preview,approve
+    from .app import home
+    from .ledger import record
+    from .projects import inspect as project
+    from time import time
+    action,path = args[1:3]
+    if action=='inspect':
+        reader = {'legacy':read,'af':agentforge,'pp':postpilot}[args[3]] if len(args)>3 else native
+        return inspect(path,reader)
+    data=inspect(path)
+    if action=='import':
+        record(home()/'plans',data['source'],data)
+        return dict(id=data['source'],count=len(data['steps']))
+    target,root=args[3:5]
+    info=project(root)
+    if info['dirty']:
+        raise ValueError('dirty checkout')
+    view=preview(data,{target:info},{'mode':'local','attempts':2,'effort':'high','paid':False})
+    if action=='preview':
+        return view
+    if action!='approve':
+        raise ValueError('unknown operation')
+    value=approve(view,args[5],time())
+    record(home()/'approvals',args[5],value)
+    return value

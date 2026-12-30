@@ -26,3 +26,22 @@ def schedule(rows, roots):
         else:
             order.append(k)
     return {'order':order,'blocked':blocked,'revision':digest([rows,roots])}
+
+
+def preview(plan, roots, policy):
+    result = schedule(plan['steps'],roots)
+    terms = dict(plan=plan['normalized'],source=plan['source'],roots=roots,policy=policy,
+                 graph=result['revision'])
+    return dict(**result,terms=terms,approval=digest(terms),cost=None,
+                effects='one local commit per accepted step, no push')
+
+
+def approve(view, confirmed, now, ttl=3600):
+    if view['approval']!=confirmed or view['blocked'] or not 0<ttl<=86400:
+        raise ValueError("review required")
+    return {'digest':confirmed,'expires':now+ttl}
+
+
+def require(view, approval, now):
+    if view['blocked'] or approval['digest']!=view['approval'] or now>=approval['expires']:
+        raise PermissionError('stale approval')
