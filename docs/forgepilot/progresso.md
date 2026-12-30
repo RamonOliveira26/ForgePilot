@@ -78,3 +78,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - PRD-02 · ForgePilot · Homologação do artefato imutável e ensaio de retorno
 - PRD-03 · ForgePilot · Pré-voo do destino e plano de promoção
 - PRD-04 · ForgePilot · Lançamento em produção, observação e aceite final
+
+- TO-01 · adapta diario e inventaria componentes de origem · python -m unittest discover · base 2cc7b50242

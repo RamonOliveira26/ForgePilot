@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.forgepilot/
+*.egg-info/
+build/
+dist/
+.env*
+*.db*
+*.log
