@@ -1,0 +1,80 @@
+# ForgePilot · Inventário e progresso
+
+Plano 2 · 64 entregas previstas. Neste lote, ordinais 1–28. O índice abaixo descreve destinos, não conclusões. Cada entrada posterior indica a validação local. O SHA e o resultado remoto ficam no diário externo.
+
+## FP-01 · Base EMPTY
+
+Repositório público vazio. Desenvolvimento em Linux com Python 3.12 e Git. O host final previsto é Windows nativo com dados privados fora dos clones. WSL é outro namespace e precisa de teste de conectividade. Sem checkout local do host e Android, pareamento e homologação ficam pendentes. LifeCore tem contrato de integração por serviço e testes próprios. Sem credenciais, aparelho físico ou PRD neste lote.
+
+Fontes externas em leitura. AgentForge na revisão 825b40f fornece utilitários de diário e avaliação. PostPilot consome apenas marcos autorizados. Nunca executar o Markdown importado como shell. Cada efeito Git exige base e recibo. O executor não confirma a própria alteração. Voz não autoriza ações críticas.
+
+O primeiro commit de um repositório vazio via API contém este documento único. As regras para contribuidores e o inventário separado seguem na próxima entrega.
+
+Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriores e trailers únicos. Nenhum código prévio a testar.
+
+## Índice de destinos
+
+- FP-01 · ForgePilot · Inventário e limites das três bases
+- TO-01 · ForgePilot · Reuso verificável e diário privado
+- FP-02 · ForgePilot · Aplicação local e suíte reproduzível
+- TO-02 · ForgePilot · Medição de entrada, saída e orçamento de chamada
+- FP-03 · ForgePilot · Protocolo v1 e exemplos compartilhados
+- FP-04 · ForgePilot · Banco, eventos e migrações
+- FP-05 · ForgePilot · Autenticação local e permissões
+- FP-06 · ForgePilot · Cadastro de repositórios e tecnologias
+- FP-07 · ForgePilot · Leitura do Markdown nativo
+- FP-08 · ForgePilot · Compatibilidade com seus quatro planos
+- TO-03 · ForgePilot · Importação econômica de PostPilot e AgentForge
+- FP-09 · ForgePilot · Dependências e políticas de execução
+- FP-10 · ForgePilot · Prévia, orçamento e autorização do plano
+- FP-11 · ForgePilot · Área de trabalho isolada e base Git
+- TO-04 · ForgePilot · Índice local de arquivos e símbolos relevantes
+- TO-05 · ForgePilot · Montagem determinística da ficha e compactação
+- TO-06 · ForgePilot · Memória de projeto, deltas e retomada curta
+- FP-12 · ForgePilot · Adaptador do Codex e esforço por etapa
+- FP-13 · ForgePilot · Processos, saída e cancelamento
+- TO-07 · ForgePilot · Diagnóstico compacto e filtragem de logs
+- FP-14 · ForgePilot · Testes por projeto e evidências
+- TO-08 · ForgePilot · Testes locais e reaproveitamento de evidências válidas
+- FP-15 · ForgePilot · Revisão de mudanças e reparo limitado
+- TO-09 · ForgePilot · Orçamento, reparo incremental e esforço fixo
+- FP-16 · ForgePilot · Commit único e recibo verificável
+- FP-17 · ForgePilot · Retomada após queda e reconciliação
+- TO-10 · ForgePilot · Benchmark pareado e prova de economia do MVP
+- FP-18 · ForgePilot · MVP pela CLI com Token Optimizer
+- FP-19 · ForgePilot · Fila durável e paralelismo entre projetos
+- FP-20 · ForgePilot · Pausa, retomada, fila e parada segura
+- FP-21 · ForgePilot · Limites de uso, espera e controle de custo
+- FP-22 · ForgePilot · Previsão de término e histórico de esforço
+- FP-23 · ForgePilot · Rastreabilidade de requisitos e evidências
+- FP-24 · ForgePilot · Auditoria, versões e documentação gerada
+- TO-11 · ForgePilot · Painel de economia, desperdício e regressão
+- FP-25 · ForgePilot · Painel de projetos e execuções
+- FP-26 · ForgePilot · Revisão de código e matriz visual
+- FP-27 · ForgePilot · Leitura e eventos para o Controle Local
+- FP-28 · ForgePilot · Pedidos, confirmação e decisão única
+- TO-12 · ForgePilot · Marcos técnicos mínimos para o PostPilot
+- FP-29 · Controle Local · Adaptador do host do Controle Local
+- FP-30 · Controle Local · Projetos no Android e painel de controle
+- FP-31 · Controle Local · Controle de execução no Android
+- FP-32 · Controle Local · Alertas privados e recuperação no celular
+- FP-33 · LifeCore · Extensão isolada no LifeCore
+- FP-34 · LifeCore · Recepção de estado e histórico mínimo
+- FP-35 · LifeCore · Resumo de projetos e alertas pessoais
+- FP-36 · LifeCore · Consulta de voz e privacidade no Echo
+- FP-37 · LifeCore · Solicitação de pausa e retomada
+- FP-38 · Controle Local · Ponte de saída Controle Local–LifeCore
+- FP-39 · Controle Local · Confirmação cruzada com retorno ao LifeCore
+- FP-40 · ForgePilot · Testes de contrato e falhas de integração
+- FP-41 · ForgePilot · Privacidade, retenção e restauração
+- FP-42 · ForgePilot · Carga, estabilidade e observabilidade
+- FP-43 · ForgePilot · Empacotamento Windows e instalação local
+- FP-44 · ForgePilot · Ensaio autorizado com Codex real
+- FP-45 · Controle Local · Validação com notebook e Android físicos
+- FP-46 · LifeCore · Validação do assistente com os três serviços
+- FP-47 · ForgePilot · Regressão cruzada e versão candidata
+- FP-48 · ForgePilot · Manual de operação e auditoria pré-release
+- PRD-01 · ForgePilot · Empacotamento de release e reversão automatizada
+- PRD-02 · ForgePilot · Homologação do artefato imutável e ensaio de retorno
+- PRD-03 · ForgePilot · Pré-voo do destino e plano de promoção
+- PRD-04 · ForgePilot · Lançamento em produção, observação e aceite final
