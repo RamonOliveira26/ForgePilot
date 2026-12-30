@@ -110,3 +110,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - TO-05 · empacota uma etapa com restricoes obrigatorias · python scripts/check.py · base 40944373a4
 
 - TO-06 · grava resumos locais vinculados a evidencias · python scripts/check.py · base 03cb57866b
+
+- FP-12 · seleciona modelo esforco e saida estruturada · python scripts/check.py · base 2808ad65de
