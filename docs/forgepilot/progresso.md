@@ -117,3 +117,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 Correção de FP-13 em TO-07 · o fechamento de um bloco de shell ficou no teste anterior. Suíte do supervisor repetida nesta revisão.
 
 - TO-07 · resume falhas localmente e elimina repeticoes · python scripts/check.py · base b204cd7ead
+
+- FP-14 · executa suites autorizadas e guarda evidencias · python scripts/check.py · base 14f60de30b
