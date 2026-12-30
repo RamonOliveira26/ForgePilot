@@ -25,3 +25,15 @@ class Context(unittest.TestCase):
         self.assertIn('test first',pack(*a)['payload'])
         self.assertRaises(ValueError,pack,*a,limit=2)
         self.assertRaises(ValueError,pack,'secret=hidden',[],[])
+
+    def test_memory(self):
+        from unittest.mock import patch
+        from forgepilot.memory import remember,recall,cli
+        with tempfile.TemporaryDirectory() as d,patch.dict('os.environ',FORGEPILOT_HOME=d):
+            proof=dict(stage='A',tree='b',head='h',checks='ok',prompt='private')
+            remember('p','r',proof,'B')
+            self.assertNotIn('private',str(recall('p','r','h')))
+            self.assertIsNone(recall('p','r','x'))
+            self.assertIsNone(recall('other','r','h'))
+            cli(['memory','forget','p'])
+            self.assertIsNone(recall('p','r','h'))

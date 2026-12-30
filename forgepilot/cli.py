@@ -21,6 +21,7 @@ def main():
 
 
 COMMANDS = {"serve": "app"}
+COMMANDS["memory"] = "memory"
 COMMANDS["context"] = "context"
 COMMANDS["plan"] = "plans"
 COMMANDS["project"] = "projects"

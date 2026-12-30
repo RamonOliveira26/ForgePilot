@@ -108,3 +108,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - TO-04 · seleciona arquivos por simbolo escopo e dependencias · python scripts/check.py · base e8f6d60555
 
 - TO-05 · empacota uma etapa com restricoes obrigatorias · python scripts/check.py · base 40944373a4
+
+- TO-06 · grava resumos locais vinculados a evidencias · python scripts/check.py · base 03cb57866b
