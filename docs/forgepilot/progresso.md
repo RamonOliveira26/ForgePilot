@@ -86,3 +86,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - TO-02 · mede pacotes e distingue uso informado de estimativas · python scripts/check.py · base 5b1ffe5137
 
 - FP-03 · publica esquemas e cenarios de compatibilidade · python scripts/check.py · base ad1041a921
+
+- FP-04 · persiste planos tentativas e eventos · python scripts/check.py · base 946a79970e
