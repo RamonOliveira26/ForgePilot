@@ -125,3 +125,5 @@ Correção de FP-13 em TO-07 · o fechamento de um bloco de shell ficou no teste
 - FP-15 · valida escopo e limita ciclos de correcao · python scripts/check.py · base 8d474f84da
 
 - TO-09 · limita repeticao sem alterar o esforco do plano · python scripts/check.py · base a8e1c56216
+
+- FP-16 · garante um commit por etapa aprovada · python scripts/check.py · base c359e5e153
