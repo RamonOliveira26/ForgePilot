@@ -119,3 +119,5 @@ Correção de FP-13 em TO-07 · o fechamento de um bloco de shell ficou no teste
 - TO-07 · resume falhas localmente e elimina repeticoes · python scripts/check.py · base b204cd7ead
 
 - FP-14 · executa suites autorizadas e guarda evidencias · python scripts/check.py · base 14f60de30b
+
+- TO-08 · reutiliza resultados deterministas por entrada verificada · python scripts/check.py · base 038a4f4f71
