@@ -80,3 +80,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - PRD-04 · ForgePilot · Lançamento em produção, observação e aceite final
 
 - TO-01 · adapta diario e inventaria componentes de origem · python -m unittest discover · base 2cc7b50242
+
+- FP-02 · inicializa cli api e testes locais · python scripts/check.py · base 8b447f4834
