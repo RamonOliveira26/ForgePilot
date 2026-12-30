@@ -21,3 +21,15 @@ class Projects(unittest.TestCase):
             (p/'package.json').touch()
             self.assertTrue(inspect(p)['dirty'])
             self.assertRaises(ValueError,quarantine,'https://a:b@host/repo',p/'target')
+
+    def test_isolation(self):
+        from forgepilot.workspace import prepare,export
+        with tempfile.TemporaryDirectory() as d:
+            src=seed(Path(d)/'src')
+            base=inspect(src)['head']
+            dst=prepare(src,Path(d)/'copy',base)
+            self.assertEqual(git(dst,'remote'),'')
+            export(dst,Path(d)/'run.bundle')
+            (dst/'pyproject.toml').write_text('# changed')
+            self.assertFalse(inspect(src)['dirty'])
+            self.assertRaises(ValueError,prepare,src,dst,base)

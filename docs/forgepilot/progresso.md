@@ -102,3 +102,5 @@ Verificação offline · 64 fichas High, 51 F, 7 C, 6 L, dependências anteriore
 - FP-09 · valida grafo alvos e permissoes do plano · python scripts/check.py · base 2790dbffc3
 
 - FP-10 · adiciona simulacao e aprovacao versionada · python scripts/check.py · base 44a052c6a1
+
+- FP-11 · isola execucoes e preserva a base original · python scripts/check.py · base 6bc59b5dd4
