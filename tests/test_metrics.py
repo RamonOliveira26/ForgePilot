@@ -15,3 +15,26 @@ class Timing(unittest.TestCase):
         self.assertEqual(forecast(steps,[],2,0)['seconds'],40)
         steps['b']['ready'] = None
         self.assertIsNone(forecast(steps,[],2,0)['finish'])
+
+    def test_windows(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from dataclasses import replace
+        from forgepilot.efficiency import Window,examine,preview
+        sample = dict(passed=True,tokens=10,bytes=20)
+        a = Window('p','v','mock','fixed','demo',0,1,(sample,)*3)
+        b = replace(a,start=1,end=2,rows=(sample,sample,dict(sample,passed=False,tokens=80,bytes=1)))
+        with TemporaryDirectory() as d:
+            home = Path(d)
+            check = lambda w:examine(home,'p',a,w)
+            self.assertIn('tokens',check(b)['alerts'])
+            check(b)
+            self.assertEqual(len(list(home.rglob('*.json'))),1)
+            self.assertIsNone(preview(replace(b,rows=()),'p'))
+            self.assertFalse(preview(b,'p')['applied'])
+            self.assertEqual(check(replace(b,rows=({**sample,'tokens':None},)*3))['status'],'insufficient')
+            for w in (a,replace(b,revision='next')):
+                with self.assertRaises(ValueError):
+                    check(w)
+            with self.assertRaises(PermissionError):
+                check(replace(b,project='foreign'))
