@@ -139,3 +139,5 @@ Correção de FP-13 em TO-07 · o fechamento de um bloco de shell ficou no teste
 - FP-20 · aplica comandos idempotentes nos pontos seguros · python scripts/check.py · base f2a33b145a
 
 - FP-21 · controla cotas espera e gastos por execucao · python scripts/check.py · base fe03330f42
+
+- FP-22 · estima conclusao com historico e caminho critico · python scripts/check.py · base fdabc6109f
