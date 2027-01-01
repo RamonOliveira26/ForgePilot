@@ -48,7 +48,7 @@ def guide():
     return text
 
 
-def run_demo(name, approved, interrupt=False):
+def run_demo(name, approved, interrupt=False, gate=None):
     if not re.fullmatch('[a-zA-Z0-9_-]{1,40}',name):
         raise ValueError('invalid run name')
     private=home()/'demos'/name
@@ -62,10 +62,10 @@ def run_demo(name, approved, interrupt=False):
                     or git(checkout,'status','--porcelain')):
                 raise ValueError('finished run diverged')
             return report
-        return perform(private,name,interrupt)
+        return perform(private,name,interrupt,gate)
 
 
-def perform(private,name,interrupt):
+def perform(private,name,interrupt,gate=None):
     src=private/'source'
     root=private/'copy'
     path=private/'plan.md'
@@ -90,6 +90,8 @@ def perform(private,name,interrupt):
             db.execute("INSERT OR IGNORE INTO owner VALUES ('demo')")
         receipts=[]
         for n,step in enumerate(data['steps'],1):
+            if gate:
+                gate()
             key=step['stage']
             base=receipts[-1]['head'] if receipts else source
             receipt_path=private/'receipts'/(key+'.json')
@@ -139,7 +141,9 @@ def perform(private,name,interrupt):
                     raise ValueError('repair failed')
                 transition(db,'demo',key,1,'checking',key+'-check')
                 transition(db,'demo',key,2,'committing',key+'-write')
-                receipt=commit(root,private,base,step,files,proof)
+                def write():
+                    return commit(root,private,base,step,files,proof)
+                receipt=gate(write) if gate else write()
             import_receipt(db,key,receipt)
             transition(db,'demo',key,3,'completed',key+'-end')
             receipts.append(receipt)

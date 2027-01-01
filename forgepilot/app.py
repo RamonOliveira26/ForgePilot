@@ -31,4 +31,6 @@ def create_app():
     mount(app)
     from . import bridge
     bridge.mount(app)
+    from . import actions
+    actions.mount(app)
     return app

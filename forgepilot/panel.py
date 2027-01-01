@@ -133,7 +133,8 @@ def operate(owner, body):
                     raise PermissionError('blocked')
                 lease = q.claim(120,job)
                 if lease:
-                    q.effect(lease,meta['root'],lambda:demo.run_demo(job,True),finish=True)
+                    from .actions import execute
+                    execute(q,lease,meta['root'])
         else:
             raise ValueError('action')
         return summary(path)

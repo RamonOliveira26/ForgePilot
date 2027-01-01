@@ -13,7 +13,7 @@ from .queue import Queue
 from .ledger import atomic, read
 
 READ = {'projects.read','runs.read','events.read'}
-CONTROL = READ | {'changes.read'}
+CONTROL = READ | {'changes.read','actions.request','actions.read','actions.decide','actions.cancel'}
 AUDIENCES = {'control':CONTROL}
 REF = re.compile('[a-zA-Z0-9][a-zA-Z0-9_-]{2,63}')
 
@@ -68,7 +68,7 @@ def authorize(db, request, scope, run=None):
         raise HTTPException(400)
     row = db.execute('SELECT * FROM bindings WHERE token=? AND expires>?',
                      (digest(header[7:]),time.time())).fetchone()
-    if not row or (run is not None and run!=row['run']) or scope not in json.loads(row['scopes']):
+    if not row or (run is not None and run!=row['run']) or scope not in AUDIENCES.get(row['audience'],set()) or scope not in json.loads(row['scopes']):
         raise HTTPException(403)
     if request.headers.get('x-audience',row['audience'])!=row['audience']:
         raise HTTPException(403)
@@ -125,6 +125,13 @@ def page(db,b,after,limit):
     return dict(version=1,events=items,cursor=cursor(db,b['id'],seq+len(rows)))
 
 
+def available(b,state):
+    from .control import TRANSITIONS
+    if not state or "actions.request" not in json.loads(b["scopes"]):
+        return []
+    return [k for k,v in TRANSITIONS.items() if k!="priority" and state[0] in v]
+
+
 def mount(app):
     @app.get('/v1/projects')
     def projects(request:Request):
@@ -142,7 +149,7 @@ def mount(app):
             state = db.execute('SELECT state FROM jobs WHERE id=?',(b['job'],)).fetchone()
             seq = last['seq'] if last else 0
             return dict(version=1,project=b['project'],state=state[0] if state else 'unknown',
-                        expires=utc(b['expires']),sequence=seq,origin='host',actions=[],
+                        expires=utc(b['expires']),sequence=seq,origin='host',actions=available(b,state),
                         evidence=last['event'] if last else None,cursor=cursor(db,b['id'],seq))
 
     @app.get('/v1/runs/{run}/events')
@@ -171,11 +178,16 @@ def cli(args):
     parser.add_argument('mode',choices=('pair','revoke','status'))
     parser.add_argument('id')
     parser.add_argument('--project')
+    parser.add_argument('--device')
     parser.add_argument('--run')
     parser.add_argument('--audience',choices=AUDIENCES,default='control')
     a = parser.parse_args(args[1:])
     if a.mode=='pair':
-        profile = pair(a.id,a.project,a.run,audience=a.audience)
+        from .actions import enroll, SCOPES
+        profile = pair(a.id,a.project,a.run,READ | SCOPES if a.device else READ,audience=a.audience)
+        if a.device:
+            secret = enroll(profile['binding'],a.device)
+            atomic(folder('owner')/'devices'/(profile['binding']+'.json'),dict(device=a.device,secret=secret))
         atomic(folder('owner')/'private'/(profile['binding']+'.json'),profile)
         return {'binding':profile['binding']}
     if a.mode=='revoke':
