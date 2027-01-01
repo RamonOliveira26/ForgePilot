@@ -29,4 +29,6 @@ def create_app():
     protect(app)
     from .panel import mount
     mount(app)
+    from . import bridge
+    bridge.mount(app)
     return app

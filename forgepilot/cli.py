@@ -23,6 +23,7 @@ def main():
 
 
 COMMANDS = {"serve": "app"}
+COMMANDS["bridge"] = "bridge"
 COMMANDS["demo"] = "demo"
 COMMANDS["run"] = "recovery"
 COMMANDS["memory"] = "memory"

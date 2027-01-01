@@ -1,0 +1,9 @@
+# Ponte local v1
+
+Use o mesmo usuário do sistema e diretório FORGEPILOT_HOME para o serviço e o CLI. Inicie com `forgepilot serve` no terminal. O servidor escuta em 127.0.0.1:8071. Acesse a raiz no navegador e informe o código de 60 segundos. Use a raiz vazia, cadastre, importe a demonstração sem arquivo, aprove e inicie. O identificador local aparece no cartão. Somente demonstrações integradas podem ser vinculadas nesta versão.
+
+Para uma identidade de leitura do Controle Local, execute `forgepilot bridge pair ID --project projeto1 --run ensaio1`. Escolha referências opacas sem dados privados. O terminal informa apenas o vínculo. O arquivo privado fica em console/<digest do titular>/private/<vínculo>.json dentro da área de dados. Restrinja ao usuário do serviço. O consumidor no host usa Authorization Bearer e audiência control. Nunca encaminhe o segredo ao aparelho.
+
+Consulte `forgepilot bridge status VINCULO`. Para rotacionar, use `forgepilot bridge revoke VINCULO`, descarte a credencial antiga e pareie novamente. Validade de uma hora. Um vínculo por execução e audiência. GET /v1/projects lista o projeto autorizado. GET /v1/runs/ensaio1 fornece a posição atual. GET /v1/runs/ensaio1/events?limit=50 entrega até 100 eventos, com repetição segura por event_id. Grave a posição somente após processar a página, usando after na próxima consulta. A janela de leitura cobre os últimos 1.000 registros. Após 410, recupere o snapshot e retome do cursor dele. Não infira entrega dos marcos perdidos. A opção changes.read depende de concessão explícita no host e só expõe linhas numéricas da demonstração.
+
+Os esquemas mínimos da FP-04 são propostas iniciais. As respostas paginadas e o snapshot ampliado do host incluem campos novos. Clientes que rejeitam campos adicionais precisam de validação de compatibilidade antes do uso.
