@@ -1,0 +1,46 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from concurrent.futures import ThreadPoolExecutor
+from forgepilot.demo import init
+from forgepilot.queue import Queue
+
+
+class Scheduling(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = p = Path(tmp.name)
+        self.a, self.b = p/'a', p/'b'
+        init(self.a)
+        init(self.b)
+        (p/'alias').symlink_to(self.a)
+        self.now = 1
+        self.q = Queue(p/'state',2,2,clock=lambda:self.now)
+
+    def test_fence(self):
+        q = self.q
+        q.submit('a',self.a)
+        q.submit('alias',self.home/'alias',-1)
+        q.submit('b',self.b)
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(set(pool.map(q.claim,[10,10])),{('a',1),('b',1)})
+        self.now = 12
+        self.assertIsNone(q.claim())
+        with self.assertRaises(PermissionError):
+            q.effect(('a',1),self.a,lambda:self.fail())
+        q.effect(('a',1),self.a,lambda:'done',recover=True)
+        self.assertEqual(q.claim(),('alias',1))
+
+    def test_resource(self):
+        q = self.q
+        q.submit('slow',self.a,-1,'port:1')
+        self.now += 1500
+        q.submit('fast',self.b,10,'port:1')
+        q.submit('third',self.b,deps=['fast'])
+        lease = q.claim()
+        self.assertEqual(lease[0],'slow')
+        q.heartbeat(lease)
+        self.assertIsNone(q.claim())
+        q.effect(lease,self.a,lambda:None,finish=True)
+        self.assertEqual(q.claim()[0],'fast')
