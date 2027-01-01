@@ -36,3 +36,28 @@ class Requirements(TestCase):
                 t.record('one',rev,'payment','tested',{})
             (t.folder/(m['payment']['tested']['key']+'.json')).unlink()
             self.assertEqual(t.matrix()['payment']['tested']['status'],'stale')
+
+    def test_export(self):
+        import os
+        from unittest.mock import patch
+        from forgepilot.reports import audit,export,retrieve
+        from forgepilot.demo import run_demo
+        from forgepilot.projects import git
+        with TemporaryDirectory() as tmp, patch.dict(os.environ,FORGEPILOT_HOME=tmp):
+            root = Path(tmp)
+            t = Trace(root,'one')
+            self.assertEqual(audit(t,{},'owner')['planned'],0)
+            req,_ = example(t)
+            req[-1]['id']='<script>'
+            t.publish(req,'owner')
+            report = run_demo('audit',True)
+            doc = audit(t,report,'owner')
+            self.assertEqual(len(doc['changes'][-1]['removed']),1)
+            out = export(root/'private',doc,0)
+            self.assertNotIn('<script>',(out/'report.md').read_text())
+            self.assertEqual(retrieve(out,'owner',1)['delivered'],3)
+            with self.assertRaises(PermissionError):
+                retrieve(out,'owner',901)
+            repo = root/'demos/audit/copy'
+            self.assertEqual(git(repo,'rev-parse','HEAD'),doc['commits'][-1]['head'])
+            self.assertFalse(git(repo,'status','--porcelain'))

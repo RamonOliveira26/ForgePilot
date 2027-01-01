@@ -143,3 +143,5 @@ Correção de FP-13 em TO-07 · o fechamento de um bloco de shell ficou no teste
 - FP-22 · estima conclusao com historico e caminho critico · python scripts/check.py · base fdabc6109f
 
 - FP-23 · vincula requisitos testes commits e homologacao · python scripts/check.py · base 4169508260
+
+- FP-24 · compara entregas e exporta relatorios revisaveis · python scripts/check.py · base c6ec1225b2
