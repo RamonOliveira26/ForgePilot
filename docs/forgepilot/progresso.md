@@ -147,3 +147,5 @@ Correção de FP-13 em TO-07 · o fechamento de um bloco de shell ficou no teste
 - FP-24 · compara entregas e exporta relatorios revisaveis · python scripts/check.py · base c6ec1225b2
 
 - TO-11 · compara eficiencia por versao e sinaliza desperdicio · python scripts/check.py · base b6a6d06c0d
+
+- FP-25 · entrega painel privado de projetos e filas · python scripts/check.py · base ed74b2fbab

@@ -51,7 +51,7 @@ class Queue:
             if not approved:
                 db.execute("UPDATE jobs SET state='ready' WHERE id=?",(job,))
 
-    def claim(self, ttl=60):
+    def claim(self, ttl=60, job_id=None):
         with self.tx() as db:
             now = self.clock()
             active = db.execute("SELECT * FROM jobs WHERE state='running'").fetchall()
@@ -60,7 +60,7 @@ class Queue:
             free = shutil.disk_usage(self.path).free - self.spare - sum(j['bytes'] for j in active)
             cores = self.cpu - sum(j['cpu'] for j in active)
             job = db.execute("""
-                SELECT * FROM jobs j WHERE state='queued' AND cpu<=? AND bytes<=?
+                SELECT * FROM jobs j WHERE state='queued' AND (? IS NULL OR id=?) AND cpu<=? AND bytes<=?
                 AND NOT EXISTS (SELECT 1 FROM commands c WHERE c.job=j.id AND c.status='pending')
                 AND NOT EXISTS (SELECT 1 FROM jobs a WHERE a.state='running'
                   AND (j.root=a.root OR (j.resource<>'' AND j.resource=a.resource)))
@@ -68,7 +68,7 @@ class Queue:
                   WHERE d.job=j.id AND p.state<>'done')
                 ORDER BY priority+CAST((?-born)/60 AS INT) DESC,
                   (SELECT max(served) FROM jobs b WHERE b.root=j.root), born, rowid LIMIT 1
-            """,(cores,free,now)).fetchone()
+            """,(job_id,job_id,cores,free,now)).fetchone()
             if job:
                 db.execute("""UPDATE jobs SET state='running',generation=generation+1,
                            until=?,served=? WHERE id=?""",(now+ttl,now,job['id']))

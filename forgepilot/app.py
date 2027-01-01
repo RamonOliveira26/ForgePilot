@@ -27,4 +27,6 @@ def create_app():
 
     from .auth import protect
     protect(app)
+    from .panel import mount
+    mount(app)
     return app

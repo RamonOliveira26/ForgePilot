@@ -57,7 +57,7 @@ def protect(app):
         one = vault.revoke(request.headers.get('x-pairing',''))
         if not one or one.audience!='pair' or vault.clock()>=one.expires:
             raise HTTPException(403)
-        token = vault.issue(one.owner,one.project,'panel',('read','logout'))
+        token = vault.issue(one.owner,one.project,'panel',('read','write','logout'))
         response.set_cookie('fp',token,httponly=True,samesite='strict',max_age=300)
         return {'csrf':vault.grants[digest(token)].csrf}
 
