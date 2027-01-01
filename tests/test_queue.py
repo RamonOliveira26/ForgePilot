@@ -44,3 +44,28 @@ class Scheduling(unittest.TestCase):
         self.assertIsNone(q.claim())
         q.effect(lease,self.a,lambda:None,finish=True)
         self.assertEqual(q.claim()[0],'fast')
+
+    def test_control(self):
+        from forgepilot.control import Control
+        q = self.q
+        c = Control(q)
+        valid = lambda job,action,proof: proof=='approved-head'
+        q.submit('a',self.a,approved=False)
+        for key,action in [('1','start'),('2','pause'),('3','resume'),('4','cancel')]:
+            send = lambda: c.request(key,'a',action,'approved-head',30)
+            self.assertEqual(send(),'pending')
+            self.assertEqual(send(),'pending')
+            lease = None
+            if action in ('pause','cancel'):
+                lease = self.lease
+                self.assertEqual(c.consume(key,valid),'pending')
+            if action=='cancel':
+                self.assertEqual(c.consume(key,valid,lease,lambda:False),'pending')
+            self.assertEqual(Control(q).consume(key,valid,lease,lambda:True),'applied')
+            self.assertEqual(send(),'applied')
+            self.lease = q.claim()
+            if action=='pause':
+                self.assertIsNone(self.lease)
+                c.request('x','a','resume','old',30)
+                self.assertEqual(c.consume('x',valid),'rejected')
+        self.assertIsNone(q.claim())

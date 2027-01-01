@@ -18,6 +18,7 @@ class Queue:
         self.clock = clock
         with self.tx() as db:
             db.executescript("""
+            CREATE TABLE IF NOT EXISTS commands(key TEXT PRIMARY KEY,job TEXT,action TEXT,proof TEXT,expires REAL,priority INTEGER,status TEXT DEFAULT 'pending');
             CREATE TABLE IF NOT EXISTS jobs(
               id TEXT PRIMARY KEY, root TEXT, resource TEXT, priority INTEGER,
               cpu INTEGER, bytes INTEGER, born REAL, state TEXT DEFAULT 'queued',
@@ -36,7 +37,7 @@ class Queue:
         finally:
             db.close()
 
-    def submit(self, job, repo, priority=0, resource='', deps=(), cpu=1, space=0):
+    def submit(self, job, repo, priority=0, resource='', deps=(), cpu=1, space=0, approved=True):
         root = inspect(repo)['id']
         if not job or cpu < 1 or space < 0 or not -10 <= priority <= 10:
             raise ValueError('invalid admission')
@@ -47,6 +48,8 @@ class Queue:
                 db.execute('INSERT INTO deps VALUES(?,?)',(job, dep))
             db.execute('INSERT INTO jobs(id,root,resource,priority,cpu,bytes,born) VALUES(?,?,?,?,?,?,?)',
                        (job,root,resource,priority,cpu,space,self.clock()))
+            if not approved:
+                db.execute("UPDATE jobs SET state='ready' WHERE id=?",(job,))
 
     def claim(self, ttl=60):
         with self.tx() as db:
@@ -58,6 +61,7 @@ class Queue:
             cores = self.cpu - sum(j['cpu'] for j in active)
             job = db.execute("""
                 SELECT * FROM jobs j WHERE state='queued' AND cpu<=? AND bytes<=?
+                AND NOT EXISTS (SELECT 1 FROM commands c WHERE c.job=j.id AND c.status='pending')
                 AND NOT EXISTS (SELECT 1 FROM jobs a WHERE a.state='running'
                   AND (j.root=a.root OR (j.resource<>'' AND j.resource=a.resource)))
                 AND NOT EXISTS (SELECT 1 FROM deps d JOIN jobs p ON p.id=d.parent

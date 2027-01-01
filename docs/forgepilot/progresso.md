@@ -133,3 +133,7 @@ Correção de FP-13 em TO-07 · o fechamento de um bloco de shell ficou no teste
 - TO-10 · compara contexto custo qualidade e retrabalho · python scripts/check.py · base fb78620597
 
 - FP-18 · valida plano local do inicio ao recibo · python scripts/check.py · base 9ecf36f101
+
+- FP-19 · fila durável · python scripts/check.py · base 9d2b3edbe6
+
+- FP-20 · aplica comandos idempotentes nos pontos seguros · python scripts/check.py · base f2a33b145a
