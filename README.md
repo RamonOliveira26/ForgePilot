@@ -59,7 +59,7 @@ O empacotador mantém as regras e o trabalho obrigatório. Ele descarta duplicat
 
 ## API local
 
-Use forgepilot serve no terminal interativo. Consulte /healthz e /readyz em http://127.0.0.1:8071 e encerre com Ctrl+C. O vínculo temporário da sessão está disponível somente no terminal. Não exponha portas na rede. Os esquemas em contracts/v1 são uma proposta parcial de interoperabilidade. O painel e a API de controle remoto pertencem a fases posteriores.
+Use forgepilot serve no terminal interativo. Consulte /healthz e /readyz em http://127.0.0.1:8071 e encerre com Ctrl+C. O vínculo temporário da sessão está disponível somente no terminal. Não exponha portas na rede. Os esquemas em contracts/v1 são uma proposta parcial de interoperabilidade. Abra a raiz do servidor para o painel de projetos. Veja o [manual da ponte local](docs/forgepilot/host.md) e os [limites dos ensaios](docs/forgepilot/aceite.md).
 
 ## Estado da implementação
 

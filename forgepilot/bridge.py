@@ -1,5 +1,7 @@
 """Host-controlled grants and replayable v1 event outbox. No network egress."""
 import argparse
+from uuid import uuid4
+from . import editorial
 import json
 import re
 import secrets
@@ -14,7 +16,7 @@ from .ledger import atomic, read
 
 READ = {'projects.read','runs.read','events.read'}
 CONTROL = READ | {'changes.read','actions.request','actions.read','actions.decide','actions.cancel'}
-AUDIENCES = {'control':CONTROL}
+AUDIENCES = {'control':CONTROL,'postpilot':READ}
 REF = re.compile('[a-zA-Z0-9][a-zA-Z0-9_-]{2,63}')
 
 
@@ -37,25 +39,35 @@ def database():
     return q
 
 
-def pair(job, project, run, scopes=READ, audience='control', ttl=3600):
-    if not (REF.fullmatch(project) and REF.fullmatch(run) and 0<ttl<=86400
+def pair(job, project, run, scopes=READ, audience='control', ttl=3600, *, alias=None, own=None):
+    if audience=='postpilot':
+        editorial.allow(project,run,alias,own)
+        if set(scopes)!=READ:
+            raise ValueError('read-only grant required')
+    if not (isinstance(project,str) and isinstance(run,str) and REF.fullmatch(project) and REF.fullmatch(run) and 0<ttl<=86400
             and scopes and set(scopes)<=AUDIENCES.get(audience,set())):
         raise ValueError('invalid grant')
     path = locate('owner',job)
     if not (path/'permit.json').exists() or not read(path/'project.json')['fixture']:
         raise PermissionError('only approved demo')
     token = secrets.token_urlsafe(32)
-    binding = secrets.token_hex(16)
+    binding = str(uuid4())
     expires = int(time.time())+ttl
     with database().tx() as db:
+        job_row = db.execute('SELECT state FROM jobs WHERE id=?',(job,)).fetchone()
+        if not job_row or (audience=='postpilot' and job_row['state']!='done'):
+            raise PermissionError('approved fixture required, completed for editorial use')
         db.execute('INSERT INTO bindings VALUES(?,?,?,?,?,?,?,?)',
                    (binding,digest(token),audience,job,project,run,json.dumps(sorted(scopes)),expires))
-    return dict(binding=binding,token=token,project=project,run=run,scopes=sorted(scopes),
+    result = dict(binding=binding,token=token,project=project,run=run,scopes=sorted(scopes),
                 expires=utc(expires),port=8071)
+    return editorial.profile(result,alias) if audience=='postpilot' else result
 
 
 def revoke(binding):
     with database().tx() as db:
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='devices'").fetchone():
+            db.execute('DELETE FROM devices WHERE binding=?',(binding,))
         db.execute('DELETE FROM bindings WHERE id=?',(binding,))
         db.execute('DELETE FROM positions WHERE binding=?',(binding,))
 
@@ -75,14 +87,13 @@ def authorize(db, request, scope, run=None):
     return row
 
 
-def append(db, job, state, category, key, at):
+def append(db, job, state, category, key, at, seq):
     event = 'e'+digest(job+':'+key)[:40]
     old = db.execute('SELECT * FROM milestones WHERE event=?',(event,)).fetchone()
     if old:
-        if (state,category)!=(old['state'],old['category']):
+        if (state,category,seq)!=(old['state'],old['category'],old['seq']):
             raise ValueError('event conflict')
         return
-    seq = db.execute('SELECT coalesce(max(seq),0)+1 FROM milestones WHERE job=?',(job,)).fetchone()[0]
     db.execute('INSERT INTO milestones VALUES(?,?,?,?,?,?)',(job,seq,event,state,category,utc(at)))
 
 
@@ -92,8 +103,8 @@ def sync(db, job):
         receipts = read(root/'report.json')['receipts']
         for i,r in enumerate(receipts):
             stamp = (root/'receipts'/(r['stage']+'.json')).stat().st_mtime
-            append(db,job,'running','test_passed',r['stage']+'-test',stamp)
-            append(db,job,'completed' if i==len(receipts)-1 else 'running','commit',r['stage'],stamp)
+            append(db,job,'running','test_passed',r['stage']+'-test',stamp,2*i+1)
+            append(db,job,'completed' if i==len(receipts)-1 else 'running','commit',r['stage'],stamp,2*i+2)
 
 
 def cursor(db,binding,seq):
@@ -120,6 +131,8 @@ def page(db,b,after,limit):
                       (b['job'],seq,limit)).fetchall()
     if any(r['seq']!=seq+i for i,r in enumerate(rows,1)):
         raise HTTPException(410,'gap')
+    if b['audience']=='postpilot':
+        return editorial.page(b,rows,cursor(db,b['id'],seq+len(rows)))
     items = [dict(version=1,run=b['run'],sequence=r['seq'],event_id=r['event'],
                   state=r['state'],category=r['category'],occurred_at=r['at']) for r in rows]
     return dict(version=1,events=items,cursor=cursor(db,b['id'],seq+len(rows)))
@@ -137,6 +150,8 @@ def mount(app):
     def projects(request:Request):
         with database().tx() as db:
             b = authorize(db,request,'projects.read')
+            if b['audience']=='postpilot':
+                return editorial.projects(b)
             return dict(version=1,projects=[dict(project=b['project'],run=b['run'])])
 
     @app.get('/v1/runs/{run}')
@@ -146,6 +161,8 @@ def mount(app):
             sync(db,b['job'])
             last = db.execute('SELECT * FROM milestones WHERE job=? ORDER BY seq DESC LIMIT 1',
                               (b['job'],)).fetchone()
+            if b['audience']=='postpilot':
+                return editorial.snapshot(b,last)
             state = db.execute('SELECT state FROM jobs WHERE id=?',(b['job'],)).fetchone()
             seq = last['seq'] if last else 0
             return dict(version=1,project=b['project'],state=state[0] if state else 'unknown',
@@ -178,18 +195,20 @@ def cli(args):
     parser.add_argument('mode',choices=('pair','revoke','status'))
     parser.add_argument('id')
     parser.add_argument('--project')
+    parser.add_argument('--alias')
+    parser.add_argument('--own')
     parser.add_argument('--device')
     parser.add_argument('--run')
     parser.add_argument('--audience',choices=AUDIENCES,default='control')
     a = parser.parse_args(args[1:])
     if a.mode=='pair':
         from .actions import enroll, SCOPES
-        profile = pair(a.id,a.project,a.run,READ | SCOPES if a.device else READ,audience=a.audience)
+        profile = pair(a.id,a.project,a.run,READ | SCOPES if a.device else READ,audience=a.audience,alias=a.alias,own=a.own)
         if a.device:
             secret = enroll(profile['binding'],a.device)
             atomic(folder('owner')/'devices'/(profile['binding']+'.json'),dict(device=a.device,secret=secret))
         atomic(folder('owner')/'private'/(profile['binding']+'.json'),profile)
-        return {'binding':profile['binding']}
+        return {'binding':profile['binding'],'profile_directory':str(folder('owner')/'private')}
     if a.mode=='revoke':
         revoke(a.id)
     with database().tx() as db:

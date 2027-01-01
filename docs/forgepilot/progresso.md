@@ -155,3 +155,5 @@ Correção de FP-13 em TO-07 · o fechamento de um bloco de shell ficou no teste
 - FP-27 · publica snapshots e eventos autenticados · python scripts/check.py · base 4bec1665aa
 
 - FP-28 · vincula acoes remotas a desafios de uso unico · python scripts/check.py · base 91f80bea81
+
+- TO-12 · entrega projecao editorial de leitura para postpilot · python scripts/check.py · base 9bc132708e
