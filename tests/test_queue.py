@@ -69,3 +69,30 @@ class Scheduling(unittest.TestCase):
                 c.request('x','a','resume','old',30)
                 self.assertEqual(c.consume('x',valid),'rejected')
         self.assertIsNone(q.claim())
+
+    def test_budget(self):
+        from forgepilot.budget import Budget, retry_at
+        b = Budget(self.q)
+        caps = dict(workers=2,attempts=2,seconds=30,day=1,project=1,run=1)
+        with self.assertRaises(PermissionError):
+            b.reserve('p','r','x','w',caps=caps,deadline=2)
+        def spend(k):
+            try:
+                b.reserve('p',k,k,k,caps=caps,deadline=10,units=1,currency='BRL',
+                          source='fixture',valid_until=20)
+                return k
+            except PermissionError:
+                return ''
+        with ThreadPoolExecutor(2) as pool:
+            key = ''.join(pool.map(spend,['a','b']))
+        self.assertEqual(len(key),1)
+        b.settle(key)
+        self.assertEqual(b.summary('p')[0]['missing'],1)
+        self.assertFalse(spend('c'))
+        b.settle(key,0)
+        self.assertTrue(spend('d'))
+        options = dict(opt_in=True,verified=True,certain=True)
+        for reason in ('auth','unknown','quota','model'):
+            self.assertIsNone(retry_at(reason,1,5,**options))
+        self.assertEqual(retry_at('renewed',1,5,**options),1)
+        self.assertIsNone(retry_at('network',1,5,4,**options))
