@@ -40,6 +40,29 @@ def check(client, session, app, width):
     wait("document.body.innerText.includes('3 de 3 etapas')")
     js("document.querySelector('summary').click()")
     assert js('return document.body.scrollWidth<=innerWidth')
+    js("document.querySelector('summary').click()")
+    js("[...document.querySelectorAll('button')].find(b=>b.textContent==='Revisar execução').click()")
+    wait("document.querySelector('#matrix') && !document.body.dataset.busy")
+    js("[...document.querySelectorAll('button')].find(b=>b.textContent==='Homologar').click()")
+    wait("document.querySelector('[data-ok]') && !document.body.dataset.busy")
+    from forgepilot.panel import folder
+    from forgepilot.trace import Trace
+    from tests.test_trace import example
+    from unittest.mock import patch
+    from forgepilot.projects import git
+    project = next(folder(str(width)).glob('*/project.json')).parent
+    trace = Trace(project,project.name)
+    req,_ = example(trace,str(width))
+    req[0]['environment']='changed'
+    trace.publish(req,str(width))
+    def large(root,*args):
+        if '--no-ext-diff' in args:
+            return '<img src=x onerror=alert(1)>'+'x'*40000
+        return git(root,*args)
+    with patch('forgepilot.inspection.git',large):
+        js("[...document.querySelectorAll('button')].find(b=>b.textContent==='Revisar execução').click()")
+        wait("document.querySelector('#matrix').innerText.includes('stale')")
+        assert js("return document.querySelectorAll('#matrix p').length===4 && !document.querySelector('#review img') && document.querySelector('#review pre').textContent.length<=8192")
     js("document.querySelector('#exit').click()")
     wait("!document.querySelector('#login').hidden")
     print('Chrome passed',width,flush=True)

@@ -4,11 +4,11 @@ from unittest import TestCase
 from forgepilot.trace import Trace, DIMENSIONS
 
 
-def example(t):
+def example(t,owner='owner'):
     req = [dict(id=i,stages=['A'],criteria=['check'],files={'file':'v1'},
                 tests={'test':'v1'},environment='fixture') for i in
            ('registration','recovery','payment','notifications')]
-    rev = t.publish(req,'owner')
+    rev = t.publish(req,owner)
     for i,r in enumerate(req):
         for d in DIMENSIONS[:[3,2,2,0][i]]:
             t.record(t.project,rev,r['id'],d,dict(tree='v1',commit='abc',environment='fixture',

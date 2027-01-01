@@ -38,3 +38,19 @@ class Panel(TestCase):
         self.assertIsNone(self.post('list')[0]['stats']['tokens'])
         self.client.post('/logout')
         self.assertEqual(self.client.post('/console',json={'action':'list'}).status_code,403)
+
+    def test_review(self):
+        job = self.run_fixture()
+        data = self.post('review',job=job)
+        row = data['rows'][0]
+        self.assertIn('value.txt',row['diff'])
+        params = dict(job=job,revision=data['revision'],item=row['stage'],commit=row['commit'])
+        self.post('assess',**params)
+        self.assertEqual(self.post('export',job=job)['accepted'],1)
+        for other in ['../outside','0'*24]:
+            res = self.client.post('/console',json={'action':'review','job':other})
+            self.assertEqual(res.status_code,404)
+        reader = self.app.state.sessions.issue('owner','local','panel',('read',))
+        self.client.cookies.clear()
+        self.client.cookies.set('fp',reader)
+        self.assertEqual(self.client.post('/console',json=dict(action='assess',**params)).status_code,403)

@@ -89,6 +89,9 @@ def operate(owner, body):
         return summary(path)
     path = locate(owner,body['job'])
     job = path.name
+    if action in ("review","assess","export"):
+        from .inspection import review
+        return review(path,owner,body)
     with lock(path):
         meta = read(path/'project.json')
         q = Queue(base)
@@ -144,7 +147,7 @@ def mount(app):
 
     @app.post('/console')
     def console(request:Request,body:dict):
-        grant = session(app,request,body.get('action')!='list')
+        grant = session(app,request,body.get('action') not in ('list','review'))
         try:
             return operate(grant.owner,body)
         except (ValueError,OSError,KeyError,PermissionError,TypeError):

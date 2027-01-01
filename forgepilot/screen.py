@@ -34,6 +34,30 @@ if(!r.ok)throw Error('Operação bloqueada. Confira o plano, alvo e estado do Gi
 return r.json()}
 async function refresh(){rows=await post({action:'list'});draw()}
 function draw(){
+async function inspectRun(job,change){
+let data=await post({action:'review',job,...change}),area=el('review');area.replaceChildren()
+let h=node(area,'h2','Revisão local • '+job);h.tabIndex=-1;h.focus()
+node(area,'small','Revisões • '+data.changes.map(x=>x.revision.slice(0,10)).join(' → '))
+button(area,'Exportar JSON',async()=>{
+let doc=await post({action:'export',job}),a=document.createElement('a')
+a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}))
+a.download='revisao.json';a.click();URL.revokeObjectURL(a.href)})
+button(area,'Filtrar lacunas',async()=>{for(let a of area.querySelectorAll('article[data-ok]'))a.hidden=!a.hidden})
+let grid=node(area,'section','');grid.id='matrix'
+for(let [id,cells] of Object.entries(data.matrix))node(grid,'p',id+' • '+Object.values(cells).map(c=>c.status).join(' / '))
+for(let r of data.rows){
+let a=node(area,'article',''),m=data.matrix[r.stage];if(!m){node(a,'pre',r.diff);continue};a.id='proof-'+r.stage
+node(a,'h2',r.stage+' • '+r.file)
+let link=node(a,'a','Ver evidência');link.href='#diff-'+r.stage
+node(a,'p','Commit '+r.commit+' • teste '+r.checks)
+let pre=node(a,'pre',r.diff+(r.truncated?'…':''));pre.id='diff-'+r.stage
+node(a,'p',Object.entries(m).map(([k,c])=>k+' · '+c.status).join(' / '))
+if(['approved','not_applicable'].includes(m.accepted.status))a.dataset.ok='1'
+else for(let label of ['Homologar','Não aplicável'])button(a,label,async()=>{
+let reason=label==='Homologar'?null:prompt('Justificativa obrigatória')
+if(label!=='Homologar'&&!reason?.trim())throw Error('Justifique a decisão')
+if(confirm(label+' '+r.stage+'?'))await inspectRun(job,{action:'assess',revision:data.revision,item:r.stage,commit:r.commit,reason})})
+}}
 let out=el('cards');out.replaceChildren()
 for(let r of rows.filter(x=>x.label.toLowerCase().includes(el('filter').value.toLowerCase()))){
 let a=node(out,'article',''),v=r.view,s=r.stats
@@ -52,6 +76,7 @@ button(a,'Importar e validar',async()=>{if(!f.files.length&&!r.fixture)throw Err
 if(v&&!Object.keys(v.blocked).length)button(a,'Aprovar',async()=>{if(confirm('Aprovar a versão '+v.approval+'?'))await send('approve')})
 }else if(r.state==='ready'||r.state==='queued')button(a,'Iniciar',async()=>{if(confirm('Executar no Git descartável?'))await send('start')})
 else if(!s)node(a,'p','Em espera • execução restrita ao cenário integrado')
+if(s)button(a,'Revisar execução',()=>inspectRun(r.job))
 if(s){let d=node(a,'details','');node(d,'summary','Inspecionar seleção e economia')
 for(let x of r.selection)node(d,'p',x.stage+' • '+x.reference+' → '+x.bytes+' bytes • redução '+(x.reference-x.bytes)+' • exclusões '+x.removed)}
 }
